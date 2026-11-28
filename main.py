@@ -44,15 +44,16 @@ def process_data():
                 dct_feature = whole_mouth_dct(frame)
                 features.append(dct_feature)
 
-            print(np.shape(features))
+            #print(np.shape(features))
             clip_features.append(features)
 
-        print(np.shape(clip_features))
+        #print(np.shape(clip_features))
         clip["features"] = clip_features 
-        #so now, the clip["features"] has an array of arrays. 
-        # Each array contains a feature vector for the mouth
-        # For each frame in the clip
-        #save_data(clip)
+
+        #each clip contains n number of frames
+        #each frame contains 40 blocks, with 1147 feature coefficients
+        #shape of (n, 40, 1147)
+        save_data(clip)
 
 def train_model():
     print("Loading data...")
@@ -62,9 +63,9 @@ def train_model():
     
 def run_here():
     #process data by uncommenting this bit
-    process_data()
+    #process_data()
 
     #train model by uncommenting this bit
-    #train_model()
+    train_model()
 
 run_here()

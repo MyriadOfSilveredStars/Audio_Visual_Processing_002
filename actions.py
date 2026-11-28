@@ -630,7 +630,7 @@ def create_visual_model():
     model = Sequential()
 
     #input layer
-    model.add(InputLayer(input_shape=(52, 1147, 1)))
+    model.add(InputLayer(input_shape=(45, 40, 1147)))
 
     #hidden decision layers
     model.add(Conv2D(64, (3, 3), activation='relu'))
@@ -714,39 +714,36 @@ def handle_visual_features():
 
     os.chdir("visual_data")
     all_vis_files = os.listdir(os.getcwd())
-    max_frames = 52 #note this is with the current data, will probably be more
-    empty_frames = np.zeros((1147)) #filler array
+    max_frames = 45 #the max number of frames
+    empty_frames = np.zeros((40, 1147)) #filler array
 
     for vis_file in all_vis_files:
         vis_data = unpickle_data(vis_file)
         feature_data = vis_data["data"]
         data_label = vis_data["label"]
 
-        #print(len(feature_data))
+        length = len(feature_data)
 
-        #pad each frame to the set length
-        for i in range (0, len(feature_data)):
-            #print(len(feature_data[i]))
-            if len(feature_data[i]) < 1147:
-                needed = 1147 - len(feature_data[i])
-                feature_data[i] = np.pad(feature_data[i], (0, needed), "constant", constant_values=(0, 0))
-                #print(len(feature_data[i]))
+        try:
+            shape = np.shape(feature_data)
+        except:
+            continue
                 
         #pad each data to the max number of frames
         while int(len(feature_data) < max_frames):
             feature_data.append(empty_frames)
 
-        feature_data = np.squeeze(feature_data)
+        #feature_data = np.squeeze(feature_data)
         #print(np.shape(feature_data))
-        #final shape of each file should be (45, 1147) for now
+        #final shape of each file should be (45, 40, 1147) for now
     
         data.append(feature_data)
         labels.append(data_label)
 
-    find_max_visual_frames(data)
-
     labels = np.array(labels)
     data = np.array(data)
+
+    print(np.shape(data))
 
     os.chdir("..")
     return labels, data
