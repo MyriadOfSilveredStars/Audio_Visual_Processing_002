@@ -630,7 +630,7 @@ def create_visual_model():
     model = Sequential()
 
     #input layer
-    model.add(InputLayer(input_shape=(45, 40, 1147)))
+    model.add(InputLayer(input_shape=(52, 40, 1147)))
 
     #hidden decision layers
     model.add(Conv2D(64, (3, 3), activation='relu'))
@@ -714,7 +714,7 @@ def handle_visual_features():
 
     os.chdir("visual_data")
     all_vis_files = os.listdir(os.getcwd())
-    max_frames = 45 #the max number of frames
+    max_frames = 52 #the max number of frames
     empty_frames = np.zeros((40, 1147)) #filler array
 
     for vis_file in all_vis_files:
@@ -726,6 +726,8 @@ def handle_visual_features():
 
         try:
             shape = np.shape(feature_data)
+            if len(feature_data) >= 45:
+                print(len(feature_data))
         except:
             continue
                 
