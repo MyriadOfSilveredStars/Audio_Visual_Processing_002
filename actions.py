@@ -726,8 +726,8 @@ def handle_visual_features():
 
         try:
             shape = np.shape(feature_data)
-            if len(feature_data) >= 45:
-                print(len(feature_data))
+            #if len(feature_data) >= 45:
+                #print(len(feature_data))
         except:
             continue
                 
