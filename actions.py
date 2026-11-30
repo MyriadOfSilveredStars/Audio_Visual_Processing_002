@@ -58,7 +58,7 @@ def get_name_and_id(folder_name, video_name):
 
 def fetch_all_folders():
     # RHO NEEDS TO CHANGE THIS TO NEW FILE STRUCTURE
-    os.chdir("raw_data")
+    os.chdir("raw_audio")
     cwd = os.getcwd()
 
     name_folders = os.listdir(cwd) #get a list of all the folders
@@ -124,19 +124,21 @@ def extract_test_audio(name_folders):
     test_audio = []
 
     #go one by one through each folder
-    os.chdir("raw_data")
+    os.chdir("raw_audio")
     for folder in name_folders:
         os.chdir(folder)
         audio_files = os.listdir(os.getcwd())
 
         for audio in audio_files:
             try:
+                name, id = get_name_and_id(folder, audio)
+
                 r, fs = sf.read(audio, dtype='float')
                 audio_file = {
-                    "id" : trim_id(audio),
+                    "id" : id,
                     "r" : r,
                     "fs" : fs,
-                    "name" : trim_name(folder)
+                    "name" : name
                 }
                 test_audio.append(audio_file)
             except IOError:
@@ -560,7 +562,7 @@ def dct_time(num_filters, filter_len):
 
 def save_to_file(full_data):
     #print(os.getcwd())
-    os.chdir("noisy_mfccs") #change to correct folder
+    os.chdir("audio_data") #change to correct folder
 
     filename = full_data["id"]
 
@@ -608,7 +610,7 @@ def create_model():
     model = Sequential()
 
     #input layer
-    model.add(InputLayer(input_shape=(110, 40, 1)))
+    model.add(InputLayer(input_shape=(167, 40, 1)))
 
     #hidden decision layers
     model.add(Conv2D(64, (3, 3), activation='relu'))
@@ -671,20 +673,23 @@ def handle_mfcc_files():
 
     #print(os.getcwd())
     #alter to match your file structure
-    os.chdir("AVP_002")
-    os.chdir("mixed_mfccs")
+    os.chdir("audio_data")
 
     all_files = os.listdir(os.getcwd()) #get a list of all the folders
     #print(all_files)
 
-    max_frames = 110 #there are a maximum of 110 sets of 40
+    max_frames = 167 #there are a maximum of 110 sets of 40
     filler = np.zeros((40)) #filler array
 
     for mfcc_file in all_files:
+        
         file_data = unpickle_data(mfcc_file)
         
         mfcc_data = file_data["data"]
         data_label = file_data["label"]
+
+        if len(mfcc_data) >= 167:
+            print(len(mfcc_data))
 
         #fill out so everything is homogenous
         while int(len(mfcc_data) < max_frames):

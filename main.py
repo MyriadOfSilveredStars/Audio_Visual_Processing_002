@@ -22,7 +22,22 @@ def save_data(clip_data):
 
     os.chdir("..") #change back to correct folder
 
-def process_data():
+def set_up_audio():
+    #first, get the audio files set up
+    all_folders = fetch_all_folders()
+    test_audio = extract_test_audio(all_folders)
+
+    num_file = 1
+    #audio files now saved, time for processing
+    for audio in test_audio:
+        print("Processing file " + str(num_file) + " | ID: " + audio["id"])
+        processed_audio = process_data(audio)
+        #print(np.shape(processed_audio["MFCC"]))
+        save_to_file(processed_audio)
+        num_file += 1
+
+
+def process_visual():
     print("Processing Data...")
 
     #first, collect all the data
@@ -58,12 +73,16 @@ def process_data():
 def train_model():
     print("Loading data...")
 
-    labels, data = handle_visual_features()
-    the_visual_machine(data, labels)
+    #labels, data = handle_visual_features()
+    #the_visual_machine(data, labels)
+
+    audio_data, audio_labels = handle_mfcc_files()
+    the_machine(audio_data, audio_labels)
     
 def run_here():
     #process data by uncommenting this bit
-    #process_data()
+    #process_visual()
+    #set_up_audio()
 
     #train model by uncommenting this bit
     train_model()
