@@ -4,7 +4,7 @@ print("hello world!")
 
 def save_data(clip_data):
     #print(os.getcwd())
-    os.chdir("rho_coefficients") #change to correct folder
+    os.chdir("esme_coefficients") #change to correct folder
 
     filename = clip_data["id"]
 
@@ -60,12 +60,12 @@ def process_visual():
     print("Processing Data...")
 
     #first, collect all the data
-    folders = fetch_all_folders()
+    folders = fetch_all_folders("esme_data")
     all_data = fetch_all_videos(folders)
     num = 1
 
     for clip in all_data:
-        print("Processing data for " + str(clip["name"]) + " " + str(num))
+        print("Processing data for " + str(clip["id"]))
         clip["frames"] = cut_mouths(clip) #cutting out the mouths from each clip
         #then we want to get the feature vectors for each frame
 

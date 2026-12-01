@@ -43,16 +43,21 @@ def trim_name(name):
 def get_name_and_id(folder_name, video_name):
     #extract the name and video id
     #for classification
+    print(video_name)
 
     #the folder is in NAME_ID format
     name_id = folder_name.split("_")
     name = name_id[0]
     id = name_id[1]
 
+    name = name.replace("2", "", 1)
+
     #then the video file name has the number
     #file name NAME_clip00.webm format
     num = re.findall(r'-?\d*\.?\d+', video_name) #extract digits
-    id = id + "_" + str(num[0])
+    num = int(num[1]) + 20
+    print(num)
+    id = id + "_" + str(num)
 
     return name, id
 
@@ -69,11 +74,14 @@ def fetch_all_folders(folder):
     return name_folders
 
 def fetch_all_videos(all_folders):
-    os.chdir("rho_data")# change directory to the data
+    os.chdir("esme_data")# change directory to the data
 
     test_videos = []
 
     for folder in all_folders:
+        if not "2" in folder:
+            continue
+        print(folder)
         os.chdir(folder) #go into that folder
         video_files = os.listdir(os.getcwd()) #get a list of all files
         print("Loading videos for " + folder)
@@ -96,6 +104,8 @@ def fetch_all_videos(all_folders):
                     
                 video.release()
                 cv2.destroyAllWindows()
+
+                #sort out name
 
                 name, id = get_name_and_id(folder, video_name)
 
@@ -804,12 +814,16 @@ def the_machine(data, labels):
     label_encoder = label_encoder.fit(classes)
     new_labels = to_categorical(label_encoder.transform(labels))
 
+    """
     #split the data into 80% training, 10% validation, and 10% testing
     X_train, X_tmp, y_train, y_tmp = train_test_split(data, new_labels, test_size=0.2, random_state=0)
     #use the temp value to split the 20% into validation and test
     X_val, X_test, y_val, y_test = train_test_split(X_tmp, y_tmp, test_size=0.5, random_state=0)
-    
-    print("Test data shape: " + str(np.shape(X_test)))
+    """
+
+    #split the data into 90% training and 10% validation
+    #testing data has already been removed
+    X_train, X_val, y_train, y_val = train_test_split(data, new_labels, test_size=0.1, random_state=0)
 
     #now create the model
     model = create_model()
@@ -825,11 +839,11 @@ def the_machine(data, labels):
 
     #save the weights
     #model.save("name_classifier.h5")
-    #model.save_weights("mixed_model_weights.weights.h5")
+    model.save_weights("audio_weights.weights.h5")
 
     #get accuracy
-    get_accuracy(model, X_test, y_test)
-    plot_confusion_matrix(model, X_test, y_test)
+    #get_accuracy(model, X_test, y_test)
+    #plot_confusion_matrix(model, X_test, y_test)
 
     return history, model
 
