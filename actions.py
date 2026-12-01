@@ -25,6 +25,7 @@ from sklearn import metrics
 
 import cv2
 import skimage as skimg
+import librosa
 
 
 ## LOADING TEST DATA ##
@@ -56,9 +57,9 @@ def get_name_and_id(folder_name, video_name):
     return name, id
 
 
-def fetch_all_folders():
+def fetch_all_folders(folder):
     # RHO NEEDS TO CHANGE THIS TO NEW FILE STRUCTURE
-    os.chdir("rho_data")
+    os.chdir(folder)
     cwd = os.getcwd()
 
     name_folders = os.listdir(cwd) #get a list of all the folders
@@ -124,7 +125,7 @@ def extract_test_audio(name_folders):
     test_audio = []
 
     #go one by one through each folder
-    os.chdir("rho_audio")
+    os.chdir("esme_audio")
     for folder in name_folders:
         os.chdir(folder)
         audio_files = os.listdir(os.getcwd())
@@ -140,7 +141,10 @@ def extract_test_audio(name_folders):
                     "fs" : fs,
                     "name" : name
                 }
+
+                #play_audio(r, fs)
                 test_audio.append(audio_file)
+
             except IOError:
                 print("Failed to open file: " + IOError)
             except SystemError:
@@ -393,8 +397,10 @@ def split_into_blocks(frame):
 def frame_audio(audio, fft_size, hop_size, fs):
     #this essentially splits the audio into frames
     #but the frames overlap, rather than being simple slices
-
+    print("Before pad: ", audio)
     audio = np.pad(audio, int(fft_size / 2), mode='reflect')
+    print("After pad: ", audio)
+
     frame_len = np.round(fs * hop_size / 1000).astype(int)
     frame_num = int((len(audio) - fft_size) / frame_len) + 1
     frames = np.zeros((frame_num, fft_size))
@@ -565,9 +571,10 @@ def dct_time(num_filters, filter_len):
 
 def save_to_file(full_data):
     #print(os.getcwd())
-    os.chdir("rho_mfccs") #change to correct folder
+    os.chdir("esme_mfcc") #change to correct folder
 
     filename = full_data["id"]
+    #print(full_data["name"])
 
     chunk_to_save = {
         "data" : full_data["MFCC"],
@@ -612,7 +619,7 @@ def create_model():
     model = Sequential()
 
     #input layer
-    model.add(InputLayer(input_shape=(167, 40, 1)))
+    model.add(InputLayer(input_shape=(13, 234, 1)))
 
     #hidden decision layers
     model.add(Conv2D(64, (3, 3), activation='relu'))
@@ -675,12 +682,13 @@ def handle_mfcc_files():
 
     #print(os.getcwd())
     #alter to match your file structure
-    os.chdir("esme_mfccs")
+    os.chdir("esme_mfcc")
 
     all_files = os.listdir(os.getcwd()) #get a list of all the files
     #print(all_files)
 
-    max_frames = 167 #the maximum sets of 40
+    max_frames = 234 #the maximum sets of 40
+    desired_shape = (13, max_frames)
     #for esme's data, it's 167, for rho's it's 188
     filler = np.zeros((40)) #filler array
 
@@ -691,18 +699,19 @@ def handle_mfcc_files():
         mfcc_data = file_data["data"]
         data_label = file_data["label"]
 
-        if len(mfcc_data) > 188:
-            #print(len(mfcc_data))
-            continue
+        #print(mfcc_data)
 
-        #fill out so everything is homogenous
-        while int(len(mfcc_data) < max_frames):
-            mfcc_data.append(filler)
+        if mfcc_data.shape != desired_shape:
+            print(mfcc_data.shape)
+            if mfcc_data.shape[1] > 500:
+                continue #some are way too big, ignore these
+            mfcc_data = np.pad(mfcc_data,[(0, desired_shape[i] - mfcc_data.shape[i]) for i in range(len(mfcc_data.shape))],"constant")
 
-        data.append(mfcc_data)
-        labels.append(data_label)
+        if mfcc_data.shape == desired_shape: #only append if it fits the shape now
+            data.append(mfcc_data)
+            labels.append(data_label)
 
-    print(max_frames)
+    #print(max_frames)
     print(np.shape(data))
 
     os.chdir("..")
@@ -815,8 +824,8 @@ def the_machine(data, labels):
     history = model.fit(X_train, y_train, validation_data=(X_val, y_val), batch_size=num_batch_size, epochs=num_epochs, verbose=1)
 
     #save the weights
-    model.save("name_classifier.h5")
-    model.save_weights("mixed_model_weights.weights.h5")
+    #model.save("name_classifier.h5")
+    #model.save_weights("mixed_model_weights.weights.h5")
 
     #get accuracy
     get_accuracy(model, X_test, y_test)
@@ -838,23 +847,24 @@ def process_data(audio_dict): #call this to process the data entirely
 
     #frame the audio
     framed_r = frame_audio(r, 2048, 15, fs)
+    print(framed_r[0])
 
     for frame in framed_r:
         
         #first, hamming time
         hammed_frame = hamming_audio(frame, fft_size)
-        #plot_audio_pyplot(hammed_frame, "Hammed Frame", "x", "y")
-        #print("Hamming frame: " + str(np.shape(hammed_frame)))
+        plot_audio_pyplot(hammed_frame, "Hammed Frame", "x", "y")
+        print("Hamming frame: " + str(np.shape(hammed_frame)))
 
         #then apply the fast fourier transform
         fft_audio = fast_fourier_transform(hammed_frame)
         #print(fft_audio)
-        #plot_audio_pyplot(fft_audio, "Fast Fourier Audio", "x", "y")
+        plot_audio_pyplot(fft_audio, "Fast Fourier Audio", "x", "y")
         #print("FFT: " + str(np.shape(fft_audio)))
 
         #now find the magnitude spectrum
         magspec = get_magnitude_spec(fft_audio, len(fft_audio) / 2)
-        #plot_audio_pyplot(magspec, "Magnitude Spectrum", "x", "y")
+        plot_audio_pyplot(magspec, "Magnitude Spectrum", "x", "y")
         #print("Mag Spec: " + str(np.shape(magspec)))
 
         #then we can apply the filterbank

@@ -24,14 +24,33 @@ def save_data(clip_data):
 
 def set_up_audio():
     #first, get the audio files set up
-    all_folders = fetch_all_folders()
+    all_folders = fetch_all_folders("esme_audio")
     test_audio = extract_test_audio(all_folders)
+
+    #play_audio(test_audio[0]["r"], test_audio[0]["fs"])
 
     num_file = 1
     #audio files now saved, time for processing
     for audio in test_audio:
         print("Processing file " + str(num_file) + " | ID: " + audio["id"])
-        processed_audio = process_data(audio)
+
+        y = audio["r"]
+        sr = audio["fs"]
+        mfccs = librosa.feature.mfcc(y=y, sr=sr, n_mfcc=13)
+
+        #print(f"MFCCs shape: {mfccs.shape}")
+        #print(f"Number of MFCCs: {mfccs.shape[0]}")
+        #print(f"Number of frames: {mfccs.shape[1]}")
+
+        processed_audio = {
+            "name" : audio["name"],
+            "id" : audio["id"],
+            "fs" : audio["fs"],
+            "r" : audio["r"],
+            "MFCC" : mfccs
+        }
+
+        #processed_audio = process_data(audio)
         #print(np.shape(processed_audio["MFCC"]))
         save_to_file(processed_audio)
         num_file += 1

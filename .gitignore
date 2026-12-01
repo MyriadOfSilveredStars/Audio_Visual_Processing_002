@@ -5,12 +5,14 @@ lab_9/
 esme_data/
 esme_audio/
 esme_coefficients/
-esme_mfccs
+esme_mfcc/
 
 rho_data/
 rho_audio/
 rho_coefficients/
-rho_mfccs/
+rho_mfcc/
+
+good_mfcc/
 
 name_classifier.h5
 mixed_model_weights.weights
