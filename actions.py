@@ -58,7 +58,7 @@ def get_name_and_id(folder_name, video_name):
 
 def fetch_all_folders():
     # RHO NEEDS TO CHANGE THIS TO NEW FILE STRUCTURE
-    os.chdir("raw_audio")
+    os.chdir("rho_data")
     cwd = os.getcwd()
 
     name_folders = os.listdir(cwd) #get a list of all the folders
@@ -68,7 +68,7 @@ def fetch_all_folders():
     return name_folders
 
 def fetch_all_videos(all_folders):
-    os.chdir("raw_data")# change directory to the data
+    os.chdir("rho_data")# change directory to the data
 
     test_videos = []
 
@@ -124,7 +124,7 @@ def extract_test_audio(name_folders):
     test_audio = []
 
     #go one by one through each folder
-    os.chdir("raw_audio")
+    os.chdir("rho_audio")
     for folder in name_folders:
         os.chdir(folder)
         audio_files = os.listdir(os.getcwd())
@@ -293,7 +293,7 @@ def mouth_locator(image):
 
     for mouth in mouths:
         #mouths are typically in this coordinate region
-        if mouth[0] < 430 or mouth[0] > 370:
+        if mouth[0] < 430 or mouth[0] > 450:
             located_mouth = mouth
         
     #draw a rectangle over the located mouth
@@ -303,16 +303,16 @@ def mouth_locator(image):
     w = 62
     h = 37
     #removing the rectangle because it was in the mouth image
-    #cv.rectangle(image, (x, y), (x + w, y + h), red, 2)
+    #cv2.rectangle(image, (x, y), (x + w, y + h), red, 2)
 
     just_mouth = image[y:y+h, x:x+w]
     #just_mouth = flip_rgb(just_mouth)
     #greyscale = cv.cvtColor(just_mouth, cv.COLOR_BGR2GRAY)
 
     # Display the output image
-    #cv.imshow("Output", image)
-    #cv.waitKey(0)
-    #cv.destroyAllWindows()
+    #cv2.imshow("Output", image)
+    #cv2.waitKey(0)
+    #cv2.destroyAllWindows()
 
     return just_mouth
 
@@ -364,11 +364,14 @@ def cut_mouths(clip):
     mouths = []
     for frame in clip["frames"]:
         #loop through frames of each clip
-        just_mouth = mouth_locator(frame)
-        just_mouth = flip_rgb(just_mouth)
-        
-        #show_frame(just_mouth)
-        mouths.append(just_mouth)
+        try:
+            just_mouth = mouth_locator(frame)
+            just_mouth = flip_rgb(just_mouth)
+            
+            #show_frame(just_mouth)
+            mouths.append(just_mouth)
+        except:
+            continue
 
     return mouths
 
@@ -562,7 +565,7 @@ def dct_time(num_filters, filter_len):
 
 def save_to_file(full_data):
     #print(os.getcwd())
-    os.chdir("audio_data") #change to correct folder
+    os.chdir("rho_mfccs") #change to correct folder
 
     filename = full_data["id"]
 
@@ -572,7 +575,6 @@ def save_to_file(full_data):
     }
 
     try:
-        filename = "noisy_" + filename
         data_file = open(filename, 'wb')
         pickle.dump(chunk_to_save, data_file)
         data_file.close()
@@ -673,12 +675,13 @@ def handle_mfcc_files():
 
     #print(os.getcwd())
     #alter to match your file structure
-    os.chdir("audio_data")
+    os.chdir("esme_mfccs")
 
-    all_files = os.listdir(os.getcwd()) #get a list of all the folders
+    all_files = os.listdir(os.getcwd()) #get a list of all the files
     #print(all_files)
 
-    max_frames = 167 #there are a maximum of 110 sets of 40
+    max_frames = 167 #the maximum sets of 40
+    #for esme's data, it's 167, for rho's it's 188
     filler = np.zeros((40)) #filler array
 
     for mfcc_file in all_files:
@@ -688,8 +691,9 @@ def handle_mfcc_files():
         mfcc_data = file_data["data"]
         data_label = file_data["label"]
 
-        if len(mfcc_data) >= 167:
-            print(len(mfcc_data))
+        if len(mfcc_data) > 188:
+            #print(len(mfcc_data))
+            continue
 
         #fill out so everything is homogenous
         while int(len(mfcc_data) < max_frames):
