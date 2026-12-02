@@ -13,6 +13,7 @@ rho_coefficients/
 rho_mfcc/
 
 good_mfcc/
+test_extraction/
 
 name_classifier.h5
 mixed_model_weights.weights

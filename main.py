@@ -4,7 +4,7 @@ print("hello world!")
 
 def save_data(clip_data):
     #print(os.getcwd())
-    os.chdir("esme_coefficients") #change to correct folder
+    os.chdir("test_extraction") #change to correct folder
 
     filename = clip_data["id"]
 
@@ -60,7 +60,7 @@ def process_visual():
     print("Processing Data...")
 
     #first, collect all the data
-    folders = fetch_all_folders("esme_data")
+    folders = fetch_all_folders("test_extraction")
     all_data = fetch_all_videos(folders)
     num = 1
 
@@ -72,11 +72,13 @@ def process_visual():
         #within each frame, we want to split the mouth into equal chunks of 8
         clip_features = []
         for frame in clip["frames"]:
+            #a frame is made up of the mouth image and the height/width
+            #print(frame)
             features = []
-            frame_blocks = split_into_blocks(frame)
+            frame_blocks = split_into_blocks(frame[0])
 
             for block in frame_blocks:
-                dct_feature = whole_mouth_dct(frame)
+                dct_feature = whole_mouth_dct(block)
                 features.append(dct_feature)
 
             #print(np.shape(features))
@@ -102,10 +104,10 @@ def train_model():
     
 def run_here():
     #process data by uncommenting this bit
-    #process_visual()
+    process_visual()
     #set_up_audio()
 
     #train model by uncommenting this bit
-    train_model()
+    #train_model()
 
 run_here()

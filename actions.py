@@ -74,7 +74,7 @@ def fetch_all_folders(folder):
     return name_folders
 
 def fetch_all_videos(all_folders):
-    os.chdir("esme_data")# change directory to the data
+    os.chdir("test_extraction")# change directory to the data
 
     test_videos = []
 
@@ -309,6 +309,12 @@ def mouth_locator(image):
         #mouths are typically in this coordinate region
         if mouth[0] < 430 or mouth[0] > 450:
             located_mouth = mouth
+
+    print(located_mouth)
+    mouth_height = located_mouth[3]
+    mouth_width = located_mouth[2]
+
+    mouth_wh = [mouth_width, mouth_height]
         
     #draw a rectangle over the located mouth
     #print(located_mouth)
@@ -328,7 +334,7 @@ def mouth_locator(image):
     #cv2.waitKey(0)
     #cv2.destroyAllWindows()
 
-    return just_mouth
+    return just_mouth, mouth_wh
 
 def read_zigzag(matrix):
     # program to read a matrix in a zig-zag
@@ -379,11 +385,15 @@ def cut_mouths(clip):
     for frame in clip["frames"]:
         #loop through frames of each clip
         try:
-            just_mouth = mouth_locator(frame)
+            just_mouth, width_height = mouth_locator(frame)
             just_mouth = flip_rgb(just_mouth)
+
+            mouth_data = []
+            mouth_data.append(just_mouth)
+            mouth_data.append(width_height)
             
             #show_frame(just_mouth)
-            mouths.append(just_mouth)
+            mouths.append(mouth_data)
         except:
             continue
 
