@@ -41,11 +41,28 @@ def trim_name(name):
     return name
 
 def get_name_and_id(folder_name, video_name):
+    #the folder is in NAME_ID format
+
+    #name_id = folder_name.split("_")
+    name_id = folder_name.split("_")
+    name = name_id[0]
+    id = name_id[1]
+
+    #then the video file name has the number
+    #file name NAME_clip00.webm format
+    num = re.findall(r'-?\d*\.?\d+', video_name) #extract digits
+
+    #print(num)
+    id = id + "_" + str(num[0])
+    
+    return name, id
+
+def get_name_and_id_2(folder_name, video_name):
     #extract the name and video id
     #for classification
-    print(video_name)
+    #print(video_name)
 
-    #the folder is in NAME_ID format
+    #the folder is in NAME2_ID format
     name_id = folder_name.split("_")
     name = name_id[0]
     id = name_id[1]
@@ -56,7 +73,7 @@ def get_name_and_id(folder_name, video_name):
     #file name NAME_clip00.webm format
     num = re.findall(r'-?\d*\.?\d+', video_name) #extract digits
     num = int(num[1]) + 20
-    print(num)
+    #print(num)
     id = id + "_" + str(num)
 
     return name, id
@@ -79,13 +96,9 @@ def fetch_all_videos(all_folders):
     test_videos = []
 
     for folder in all_folders:
-        if not "2" in folder:
-            continue
-        print(folder)
         os.chdir(folder) #go into that folder
         video_files = os.listdir(os.getcwd()) #get a list of all files
         print("Loading videos for " + folder)
-
 
         for video_name in video_files:
             try:
@@ -107,7 +120,10 @@ def fetch_all_videos(all_folders):
 
                 #sort out name
 
-                name, id = get_name_and_id(folder, video_name)
+                if "2" in folder:
+                    name, id = get_name_and_id_2(folder, video_name)
+                else:
+                    name, id = get_name_and_id(folder, video_name)
 
                 video_dict = {
                     "id" : id,
@@ -310,7 +326,7 @@ def mouth_locator(image):
         if mouth[0] < 430 or mouth[0] > 450:
             located_mouth = mouth
 
-    print(located_mouth)
+    #print(located_mouth)
     mouth_height = located_mouth[3]
     mouth_width = located_mouth[2]
 

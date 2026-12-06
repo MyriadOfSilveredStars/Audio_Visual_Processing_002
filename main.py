@@ -4,7 +4,7 @@ print("hello world!")
 
 def save_data(clip_data):
     #print(os.getcwd())
-    os.chdir("test_extraction") #change to correct folder
+    os.chdir("esme_coefficients") #change to correct folder
 
     filename = clip_data["id"]
 
@@ -76,20 +76,25 @@ def process_visual():
             #print(frame)
             features = []
             frame_blocks = split_into_blocks(frame[0])
+            #print(frame[1]) #the height and width of the mouth
 
             for block in frame_blocks:
                 dct_feature = whole_mouth_dct(block)
+                #print(len(dct_feature))
                 features.append(dct_feature)
-
+            
             #print(np.shape(features))
+
+            features.append(frame[1])
             clip_features.append(features)
 
         #print(np.shape(clip_features))
+    
         clip["features"] = clip_features 
 
         #each clip contains n number of frames
-        #each frame contains 40 blocks, with 1147 feature coefficients
-        #shape of (n, 40, 1147)
+        #each frame contains a number of blocks
+        #and also the height and width of the mouth
         save_data(clip)
         num += 1
 
